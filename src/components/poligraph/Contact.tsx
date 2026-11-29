@@ -89,6 +89,7 @@ export function ContactSection({ official }: { official: Official }) {
       <div className="poligraph-contact-actions">
         <CallButton official={official} view={view} />
         <WebLink view={view} />
+        {view.contactForm && view.website && <External href={view.website}>Website (opens their site)</External>}
       </div>
       {view.address && <p className="poligraph-contact-address">{view.address}</p>}
       <Offices view={view} official={official} />

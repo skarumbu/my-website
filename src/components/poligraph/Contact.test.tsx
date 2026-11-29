@@ -53,7 +53,7 @@ describe('ContactSection', () => {
     expect(form).toHaveAttribute('href', 'https://sen.example.gov/contact');
     expect(form).toHaveAttribute('target', '_blank');
     expect(form).toHaveAttribute('rel', 'noopener noreferrer');
-    expect(screen.queryByRole('link', { name: /^Website/ })).toBeNull();
+    expect(screen.getByRole('link', { name: /^Website/ })).toHaveAttribute('href', 'https://sen.example.gov/');
     expect(screen.getByText('1 Senate Office Building, Washington, DC 20510')).toBeInTheDocument();
     expect(screen.getByText('District offices (2)')).toBeInTheDocument();
     expect(screen.getByText('District offices as of Jul 12, 2026 — confirm on their website')).toBeInTheDocument();
@@ -132,6 +132,7 @@ describe('ContactCompact', () => {
     expect(screen.queryByText(/District offices/)).toBeNull();
     expect(screen.queryByText(/Senate Office Building/)).toBeNull();
     expect(screen.queryByRole('link', { name: /@SenX/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /^Website/ })).toBeNull();
   });
 
   it('renders nothing when missing, null, or only offices/social', () => {

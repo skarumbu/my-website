@@ -151,6 +151,7 @@ const SOURCE_NAMES: Record<string, string> = {
   house_votes: 'House votes',
   senate_votes: 'Senate votes',
   federal_register: 'Federal Register',
+  contacts: 'Contact details',
 };
 
 export function freshnessSummary(f: Freshness[]): { updated: string | null; stale: string[] } {
