@@ -332,3 +332,102 @@
 .poligraph-content .poligraph-lookup-group {
   margin-bottom: 1.5rem;
 }
+
+/* Contact */
+.poligraph-contact {
+  margin: 1rem 0;
+  padding: 0.25rem 1rem 1rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.poligraph-contact h2 {
+  font-size: 1.15rem;
+  margin: 0.75rem 0 0.5rem;
+}
+
+.poligraph-contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.poligraph-content .poligraph-contact-actions a,
+.poligraph-content .poligraph-results .poligraph-contact-actions a {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--accent-dk);
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--accent-dk);
+  background: var(--paper);
+}
+
+.poligraph-content .poligraph-contact-actions a.poligraph-call {
+  color: var(--paper);
+  background: var(--accent-dk);
+}
+
+.poligraph-contact-compact {
+  padding: 0 0.9rem 0.7rem;
+}
+
+.poligraph-contact-address {
+  color: var(--ink-2);
+  margin: 0.75rem 0 0;
+}
+
+.poligraph-offices {
+  margin-top: 0.75rem;
+}
+
+.poligraph-offices summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.poligraph-offices ul,
+.poligraph-social {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.poligraph-offices li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+}
+
+.poligraph-content .poligraph-offices a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.poligraph-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin-top: 0.5rem;
+}
+
+.poligraph-content .poligraph-social a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

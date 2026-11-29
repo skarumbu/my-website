@@ -21,6 +21,15 @@ const OFFICIALS: Official[] = [
     level: 'federal',
     photo_url: null,
     current: true,
+    contact: {
+      phone: null,
+      address: null,
+      website: 'https://www.whitehouse.gov/',
+      contact_form: 'https://www.whitehouse.gov/contact/',
+      district_offices: [],
+      district_offices_as_of: null,
+      social: [],
+    },
     terms: [
       {
         office_id: 'us-president',
@@ -40,6 +49,21 @@ const OFFICIALS: Official[] = [
     level: 'federal',
     photo_url: null,
     current: true,
+    contact: {
+      phone: '(202) 224-5244',
+      address: '123 Example Senate Office Building, Washington, DC 20510',
+      website: 'https://www.example-senator.senate.gov/',
+      contact_form: 'https://www.example-senator.senate.gov/contact/email',
+      district_offices: [
+        { city: 'Portland', state: 'OR', address: '100 SW Main St', suite: 'Suite 200', zip: '97204', phone: '503-555-0100' },
+        { city: 'Eugene', state: 'OR', address: '200 High St', suite: null, zip: '97401', phone: '541-555-0101' },
+      ],
+      district_offices_as_of: '2026-07-12',
+      social: [
+        { platform: 'x', handle: 'SenAlexSample', url: 'https://x.com/SenAlexSample' },
+        { platform: 'youtube', handle: 'SenAlexSample', url: 'https://www.youtube.com/@SenAlexSample' },
+      ],
+    },
     terms: [
       {
         office_id: 'us-senate-or',
@@ -78,6 +102,15 @@ const OFFICIALS: Official[] = [
     level: 'federal',
     photo_url: null,
     current: true,
+    contact: {
+      phone: null,
+      address: null,
+      website: 'https://example-house.house.gov/',
+      contact_form: null,
+      district_offices: [],
+      district_offices_as_of: null,
+      social: [],
+    },
     terms: [
       {
         office_id: 'us-house-or-3',
