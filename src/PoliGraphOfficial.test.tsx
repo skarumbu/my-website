@@ -512,7 +512,9 @@ describe('contact', () => {
     renderPage();
     const call = await screen.findByRole('link', { name: /Call Rep. Maxine Three's Washington office, \(202\) 225-4965/ });
     expect(call).toHaveAttribute('href', 'tel:2022254965');
-    expect(screen.getByRole('link', { name: /^Website/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'rep.example.house.gov (opens their site)' })).toHaveAttribute('target', '_blank');
+    expect(screen.queryByRole('link', { name: /Contact form/ })).toBeNull();
+    expect(screen.getByText('1236 Longworth HOB, Washington, DC 20515')).toBeInTheDocument();
   });
 
   it.each([['missing', undefined], ['null', null]])('hides the section when contact is %s', async (_n, contact) => {

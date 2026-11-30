@@ -227,6 +227,12 @@ export function telHref(phone: string | null | undefined): string | null {
   return digits.length >= 7 ? `tel:${digits}` : null;
 }
 
+/** "https://www.sanders.senate.gov/" -> "sanders.senate.gov". Drops protocol, www., query, hash and trailing slash. */
+export function displayHost(url: string): string {
+  const bare = url.trim().replace(/^[a-z][a-z0-9+.-]*:\/\//i, '').replace(/^[^/?#@]*@/, '');
+  return bare.replace(/[?#].*$/, '').replace(/^www\./i, '').replace(/\/+$/, '');
+}
+
 const PLATFORM_NAMES: Record<string, string> = {
   x: 'X',
   facebook: 'Facebook',
