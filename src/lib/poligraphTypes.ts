@@ -53,6 +53,31 @@ export interface Term {
   end: string | null;
 }
 
+export interface DistrictOffice {
+  city: string | null;
+  state: string | null;
+  address: string | null;
+  suite: string | null;
+  zip: string | null;
+  phone: string | null;
+}
+
+export interface SocialLink {
+  platform: string;
+  handle: string | null;
+  url: string | null;
+}
+
+export interface Contact {
+  phone: string | null;
+  address: string | null;
+  website: string | null;
+  contact_form: string | null;
+  district_offices: DistrictOffice[];
+  district_offices_as_of: string | null;
+  social: SocialLink[];
+}
+
 export interface Official {
   id: string;
   name: string;
@@ -61,6 +86,8 @@ export interface Official {
   photo_url: string | null;
   current: boolean;
   terms: Term[];
+  /** Absent until the backend ships it; treated like null. */
+  contact?: Contact | null;
 }
 
 export interface Freshness {

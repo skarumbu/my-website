@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'reac
 import NavBar from './components/nav-bar.tsx';
 import RecordFilters, { DEFAULT_FILTERS, queryFor } from './components/poligraph/RecordFilters.tsx';
 import type { FilterState } from './components/poligraph/RecordFilters.tsx';
+import { ContactSection } from './components/poligraph/Contact.tsx';
 import Timeline from './components/poligraph/Timeline.tsx';
 import { fetchActions, fetchOfficial, PoligraphError } from './lib/poligraphApi.ts';
 import {
@@ -222,6 +223,8 @@ const PoliGraphOfficial: React.FC = () => {
           {since && <p className="poligraph-since">Since {since}</p>}
           {counts && <p className="poligraph-counts">{counts}</p>}
         </header>
+
+        <ContactSection official={official} />
 
         <div className="poligraph-freshness">
           {freshness.updated ? (

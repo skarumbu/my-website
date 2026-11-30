@@ -159,6 +159,10 @@ describe('freshnessSummary', () => {
     expect(s.updated).toBe('2026-11-01T00:00:00Z');
     expect(s.stale).toEqual(['Congress.gov', 'Senate votes', 'Federal Register', 'mystery']);
   });
+  it('names the contacts source', () => {
+    expect(freshnessSummary([{ source: 'contacts', last_success: '2026-11-01T00:00:00Z', stale: true }]).stale)
+      .toEqual(['Contact details']);
+  });
   it('has null updated when every last_success is null', () => {
     expect(freshnessSummary([{ source: 'congress', last_success: null, stale: false }])).toEqual({
       updated: null,

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ContactCompact } from './components/poligraph/Contact.tsx';
 import NavBar from './components/nav-bar.tsx';
 import { lookupAddress, PoligraphError } from './lib/poligraphApi.ts';
 import { latestTerm, officeLabel } from './lib/poligraphFormat.ts';
@@ -93,6 +94,7 @@ function OfficialItem({ official }: { official: Official }) {
         {official.party && <span className="poligraph-result-office"> {official.party}</span>}
         {term && <span className="poligraph-result-office"> {officeLabel(term.title, term.office_id)}</span>}
       </Link>
+      <ContactCompact official={official} />
     </li>
   );
 }

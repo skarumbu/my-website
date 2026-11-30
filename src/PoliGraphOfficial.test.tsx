@@ -499,3 +499,26 @@ describe('errors and redirects', () => {
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
   });
 });
+
+describe('contact', () => {
+  const CONTACT = {
+    phone: '(202) 225-4965', address: '1236 Longworth HOB, Washington, DC 20515',
+    website: 'https://rep.example.house.gov/', contact_form: null,
+    district_offices: [], district_offices_as_of: null, social: [],
+  };
+
+  it('shows the Contact section when contact is present', async () => {
+    route({ official: () => res(record({ contact: CONTACT })) });
+    renderPage();
+    const call = await screen.findByRole('link', { name: /Call Rep. Maxine Three's Washington office, \(202\) 225-4965/ });
+    expect(call).toHaveAttribute('href', 'tel:2022254965');
+    expect(screen.getByRole('link', { name: /^Website/ })).toBeInTheDocument();
+  });
+
+  it.each([['missing', undefined], ['null', null]])('hides the section when contact is %s', async (_n, contact) => {
+    route({ official: () => res(record(contact === undefined ? {} : { contact })) });
+    renderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Maxine Three' });
+    expect(screen.queryByRole('heading', { name: 'Contact' })).toBeNull();
+  });
+});

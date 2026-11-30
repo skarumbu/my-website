@@ -287,3 +287,32 @@ describe('privacy', () => {
     window.history.replaceState(null, '', '/');
   });
 });
+
+describe('contact in results', () => {
+  test('shows a compact Call and form link per official, and none when contact is missing', () => {
+    const withContact: LookupResult = {
+      federal: [
+        {
+          ...official('o_s1', 'Sam Senator', 'Democratic', 'U.S. Senator', 'us-senate-or'),
+          contact: {
+            phone: '(202) 224-5244', address: '1 Senate Bldg', website: null,
+            contact_form: 'https://sam.example.gov/contact',
+            district_offices: [{ city: 'Portland', state: 'OR', address: '1 SW St', suite: null, zip: '97204', phone: '503-555-0100' }],
+            district_offices_as_of: '2026-07-12',
+            social: [{ platform: 'x', handle: 'SamSen', url: 'https://x.com/SamSen' }],
+          },
+        },
+        official('o_h', 'Hal House', 'Democratic', 'U.S. Representative', 'us-house-or-3'),
+      ],
+      state: [],
+    };
+    renderLookup({ result: withContact });
+    expect(screen.getByRole('link', { name: /Call Sen. Sam Senator's Washington office, \(202\) 224-5244/ }))
+      .toHaveAttribute('href', 'tel:2022245244');
+    expect(screen.getByRole('link', { name: /Contact form/ })).toHaveAttribute('href', 'https://sam.example.gov/contact');
+    expect(screen.queryByText(/District offices/)).toBeNull();
+    expect(screen.queryByText(/@SamSen/)).toBeNull();
+    expect(screen.getAllByRole('link', { name: /^Call / })).toHaveLength(1);
+    expect(screen.getByRole('link', { name: /Hal House/ })).toHaveAttribute('href', '/poligraph/official/o_h');
+  });
+});

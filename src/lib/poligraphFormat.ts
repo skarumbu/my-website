@@ -1,4 +1,4 @@
-import type { Action, ActionKind, Freshness, IndexRow, Official } from './poligraphTypes.ts';
+import type { Action, ActionKind, Contact, DistrictOffice, Freshness, IndexRow, Official, SocialLink } from './poligraphTypes.ts';
 
 const ACTION_LABELS: Record<ActionKind, string> = {
   signed: 'Signed',
@@ -151,6 +151,7 @@ const SOURCE_NAMES: Record<string, string> = {
   house_votes: 'House votes',
   senate_votes: 'Senate votes',
   federal_register: 'Federal Register',
+  contacts: 'Contact details',
 };
 
 export function freshnessSummary(f: Freshness[]): { updated: string | null; stale: string[] } {
@@ -213,4 +214,73 @@ export function sinceYear(official: Official): string | null {
     earliest = term;
   }
   return earliest.start.slice(0, 4);
+}
+
+/** Only absolute http(s) URLs are ever rendered as links. */
+export function safeUrl(value: string | null | undefined): string | null {
+  return typeof value === 'string' && /^https?:\/\/\S+$/i.test(value.trim()) ? value.trim() : null;
+}
+
+/** "(202) 224-6542" -> "tel:2022246542". Null when the string has no usable digits. */
+export function telHref(phone: string | null | undefined): string | null {
+  const digits = (phone ?? '').replace(/\D/g, '');
+  return digits.length >= 7 ? `tel:${digits}` : null;
+}
+
+const PLATFORM_NAMES: Record<string, string> = {
+  x: 'X',
+  facebook: 'Facebook',
+  youtube: 'YouTube',
+  instagram: 'Instagram',
+  bluesky: 'Bluesky',
+  mastodon: 'Mastodon',
+};
+
+export function platformName(platform: string): string | null {
+  return PLATFORM_NAMES[platform.toLowerCase()] ?? null;
+}
+
+export interface ContactView {
+  phone: string | null;
+  phoneHref: string | null;
+  address: string | null;
+  website: string | null;
+  contactForm: string | null;
+  offices: DistrictOffice[];
+  officesAsOf: string | null;
+  social: (SocialLink & { url: string; label: string })[];
+}
+
+function text(value: string | null | undefined): string | null {
+  const t = typeof value === 'string' ? value.trim() : '';
+  return t === '' ? null : t;
+}
+
+/** Normalizes contact-shaped data: drops empty parts and unsafe URLs. Null when nothing is left to show. */
+export function contactView(contact: Contact | null | undefined): ContactView | null {
+  if (!contact) return null;
+  const phone = text(contact.phone);
+  const phoneHref = telHref(phone);
+  const offices = (contact.district_offices ?? []).filter((o) =>
+    [o.city, o.address, o.suite, o.zip, o.phone].some((v) => text(v)),
+  );
+  const social = (contact.social ?? []).flatMap((s) => {
+    const url = safeUrl(s.url);
+    const label = platformName(s.platform ?? '');
+    return url && label ? [{ ...s, url, label }] : [];
+  });
+  const view: ContactView = {
+    phone: phoneHref ? phone : null,
+    phoneHref,
+    address: text(contact.address),
+    website: safeUrl(contact.website),
+    contactForm: safeUrl(contact.contact_form),
+    offices,
+    officesAsOf: contact.district_offices_as_of && /^\d{4}-\d{2}-\d{2}/.test(contact.district_offices_as_of)
+      ? contact.district_offices_as_of
+      : null,
+    social,
+  };
+  const any = view.phone || view.address || view.website || view.contactForm || offices.length || social.length;
+  return any ? view : null;
 }
