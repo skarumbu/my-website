@@ -344,47 +344,100 @@
 
 .poligraph-contact h2 {
   font-size: 1.15rem;
-  margin: 0.75rem 0 0.5rem;
+  margin: 0.75rem 0 0.25rem;
 }
 
-.poligraph-contact-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+.poligraph-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.poligraph-icon {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--accent);
+}
+
+.poligraph-icon-external {
+  flex: none;
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 0.3em;
+  opacity: 0.75;
+}
+
+/* Contact list: one hairline-separated row per available item. */
+.poligraph-contact-list {
+  margin: 0;
+}
+
+.poligraph-contact-row {
+  display: grid;
+  grid-template-columns: 6.25rem minmax(0, 1fr);
+  column-gap: 0.75rem;
   align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0;
+  border-top: 1px solid var(--line);
 }
 
-.poligraph-content .poligraph-contact-actions a,
-.poligraph-content .poligraph-results .poligraph-contact-actions a {
+.poligraph-contact-row:first-child {
+  border-top: 0;
+}
+
+.poligraph-contact-row dt {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
+
+.poligraph-contact-row dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.poligraph-content .poligraph-contact-row a {
   display: inline-flex;
   align-items: center;
-  box-sizing: border-box;
+  max-width: 100%;
   min-height: 44px;
-  padding: 0.5rem 0.9rem;
-  border: 1px solid var(--accent-dk);
-  border-radius: 8px;
   font-weight: 600;
   text-decoration: none;
   color: var(--accent-dk);
-  background: var(--paper);
 }
 
-.poligraph-content .poligraph-contact-actions a.poligraph-call {
-  color: var(--paper);
-  background: var(--accent-dk);
+.poligraph-content .poligraph-contact-row a:hover .poligraph-link-text,
+.poligraph-content .poligraph-contact-row a:focus-visible .poligraph-link-text {
+  text-decoration: underline;
 }
 
-.poligraph-contact-compact {
-  padding: 0 0.9rem 0.7rem;
+.poligraph-contact-row .poligraph-link-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .poligraph-contact-address {
-  color: var(--ink-2);
-  margin: 0.75rem 0 0;
+  display: block;
+  color: var(--ink);
+  overflow-wrap: anywhere;
 }
 
+/* District offices and social links sit under the list. */
 .poligraph-offices {
-  margin-top: 0.75rem;
+  margin-top: 0.25rem;
+  border-top: 1px solid var(--line);
 }
 
 .poligraph-offices summary {
@@ -410,6 +463,7 @@
   padding: 0.6rem 0;
   border-top: 1px solid var(--line);
   color: var(--ink-2);
+  overflow-wrap: anywhere;
 }
 
 .poligraph-content .poligraph-offices a {
@@ -423,11 +477,34 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0 1rem;
-  margin-top: 0.5rem;
+  border-top: 1px solid var(--line);
 }
 
 .poligraph-content .poligraph-social a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+}
+
+/* Lookup results: one small inline line, "Call … · Contact form". */
+.poligraph-contact-compact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 0 0.9rem 0.35rem;
+}
+
+.poligraph-content .poligraph-results .poligraph-contact-compact a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--accent-dk);
+}
+
+.poligraph-contact-sep {
+  padding: 0 0.5rem;
+  color: var(--ink-3);
 }

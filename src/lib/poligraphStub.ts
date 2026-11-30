@@ -103,8 +103,8 @@ const OFFICIALS: Official[] = [
     photo_url: null,
     current: true,
     contact: {
-      phone: null,
-      address: null,
+      phone: '(202) 225-4811',
+      address: '2134 Rayburn House Office Building, Washington, DC 20515',
       website: 'https://example-house.house.gov/',
       contact_form: null,
       district_offices: [],
