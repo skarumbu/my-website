@@ -66,6 +66,10 @@ const router = createBrowserRouter([
     element: <LearningPlan />
   },
   {
+    path: "/learning-plan/:planId",
+    element: <LearningPlan />
+  },
+  {
     path: "/write",
     element: <Write />,
   },
