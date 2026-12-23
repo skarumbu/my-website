@@ -9,7 +9,7 @@ interface MilestonePathProps {
   onMilestone: (id: string, done: boolean) => void;
 }
 
-const weeksLabel = (weeks: string) => (/^\d+$/.test(weeks) ? `Week ${weeks}` : `Weeks ${weeks}`);
+export const weeksLabel = (weeks: string) => (/^\d+$/.test(weeks) ? `Week ${weeks}` : `Weeks ${weeks}`);
 
 function DoneSteps({ milestone, stepsDone }: { milestone: Milestone; stepsDone: string[] }) {
   return (

@@ -1172,3 +1172,113 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ── v2 create flow ─────────────────────────────────────────────────── */
+.lp2-back:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.lp2-form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.lp2-form .lp2-btn {
+  align-self: flex-start;
+}
+.lp2-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.lp2-field input {
+  min-height: 44px;
+  min-width: 0;
+  padding: 0 12px;
+  background: var(--lp-surface);
+  border: 1px solid var(--lp-border);
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 400;
+  color: var(--lp-fg);
+}
+.lp2-count {
+  align-self: flex-end;
+  font-weight: 400;
+}
+.lp2-segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.lp2-segments legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.lp2-segment {
+  position: relative;
+  display: flex;
+}
+/* The radio stays in place but unseen, so it keeps its keyboard behaviour. */
+.lp2-segment input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.lp2-segment span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--lp-border);
+  border-radius: 999px;
+  font-size: 14px;
+  pointer-events: none;
+}
+.lp2-segment input:checked + span {
+  background: var(--lp-accent);
+  border-color: var(--lp-accent);
+  color: #fff;
+}
+.lp2-segment input:focus-visible + span {
+  outline: 3px solid var(--lp-accent);
+  outline-offset: 2px;
+}
+.lp2-waiting {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.lp2-waiting .lp-spinner {
+  flex-shrink: 0;
+}
+.lp2-waiting p {
+  margin: 0;
+}
+.lp2-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lp2-preview h3 {
+  font-size: 14px;
+  margin: 16px 0 6px;
+}
+.lp2-preview ul {
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 0;
+}

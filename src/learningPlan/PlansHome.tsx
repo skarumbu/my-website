@@ -3,7 +3,7 @@ import { localDate, nextStep, primaryAction, progressPct, streak, todaySession, 
 import type { PlanKind, PlanRecord } from './types.ts';
 import '../styling/learning-plan.css';
 
-const KIND_LABELS: Record<PlanKind, string> = {
+export const KIND_LABELS: Record<PlanKind, string> = {
   practice: 'Daily practice',
   course: 'Course',
   reading: 'Reading',
