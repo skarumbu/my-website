@@ -21,7 +21,7 @@ function nextBox(r: PlanRecord, today: string): { label: string | null; text: st
   const next = nextStep(r);
   if (next.kind === 'complete') return { label: null, text: 'Complete' };
   const session = r.kind === 'practice' ? todaySession(r, today) : null;
-  if (session) {
+  if (session && session.blocks.length > 0) {
     return {
       label: `Today · ${session.milestone.routine.minutes} min`,
       text: session.blocks.map((b) => b.title).join(', '),

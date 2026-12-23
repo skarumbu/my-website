@@ -151,6 +151,16 @@ describe('weekPosition', () => {
     expect(weekPosition(makeRecord(), '2026-12-23')).toEqual({ week: 4, of: 12 });
   });
 
+  it('reads the server timestamp format', () => {
+    const fromServer = makeRecord({ created_at: '2026-12-01T10:00:00.123456+00:00' });
+    expect(weekPosition(fromServer, '2026-12-23')).toEqual({ week: 4, of: 12 });
+  });
+
+  it('is week 1 when the creation date cannot be read', () => {
+    expect(weekPosition(makeRecord({ created_at: 'not a date' }), '2026-12-23')).toEqual({ week: 1, of: 12 });
+    expect(weekPosition(makeRecord({ created_at: '' }), '2026-12-23')).toEqual({ week: 1, of: 12 });
+  });
+
   it('is capped at the plan length', () => {
     expect(weekPosition(makeRecord(), '2027-09-01')).toEqual({ week: 12, of: 12 });
     expect(weekPosition(makeRecord({ duration: '1 month' }), '2026-12-31')).toEqual({ week: 4, of: 4 });
@@ -167,6 +177,13 @@ describe('searchUrl', () => {
     expect(searchUrl(null, 'x')).toBe('https://www.google.com/search?q=x');
   });
 
+  it('recognises longer and differently cased source names', () => {
+    for (const source of ['Khan Academy High School Chemistry', 'khan academy', ' Khan Academy – Chemistry ']) {
+      expect(searchUrl(source, 'moles')).toBe('https://www.khanacademy.org/search?page_search_query=moles');
+    }
+    expect(searchUrl('youtube channel', 'moles')).toBe('https://www.youtube.com/results?search_query=moles');
+  });
+
   it('is null without a search term', () => {
     expect(searchUrl('YouTube', null)).toBeNull();
   });
@@ -180,6 +197,17 @@ describe('primaryAction', () => {
   it('continues a course unless more than half its steps cite Khan Academy', () => {
     expect(primaryAction(makeCourse(4), '2026-12-23')).toEqual({ label: 'Continue', href: null });
     expect(primaryAction(makeCourse(5), '2026-12-23')).toEqual({
+      label: 'Open on Khan Academy',
+      href: 'https://www.khanacademy.org/search?page_search_query=topic%201.1',
+    });
+  });
+
+  it.each(['Khan Academy High School Chemistry', 'khan academy'])('counts "%s" as Khan Academy', (source) => {
+    const course = makeCourse(5);
+    course.plan.milestones.flatMap((m) => m.steps).slice(0, 5).forEach((step) => {
+      step.source = source;
+    });
+    expect(primaryAction(course, '2026-12-23')).toEqual({
       label: 'Open on Khan Academy',
       href: 'https://www.khanacademy.org/search?page_search_query=topic%201.1',
     });

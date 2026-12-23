@@ -83,6 +83,15 @@ test("a practice plan shows today's session and starts it", () => {
   expect(onOpen).toHaveBeenCalledWith('practice-1');
 });
 
+test('a practice milestone with no routine shows the next step, not an empty session', () => {
+  const r = record('practice');
+  r.plan.milestones[0].routine = { minutes: 0, blocks: [] };
+  setup([r]);
+  expect(screen.queryByText(/Today ·/)).not.toBeInTheDocument();
+  expect(screen.getByText('Next up')).toBeInTheDocument();
+  expect(screen.getByText('Watch the intro')).toBeInTheDocument();
+});
+
 test('a course plan shows the first unchecked step', () => {
   const { onOpen } = setup([record('course', { steps_done: ['s1'] })]);
   expect(screen.getByText('Course')).toBeInTheDocument();

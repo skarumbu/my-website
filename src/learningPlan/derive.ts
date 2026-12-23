@@ -104,15 +104,21 @@ export function weekPosition(r: PlanRecord, today: string): { week: number; of: 
   const created = parseDate(localDate(new Date(r.created_at)));
   // Rounding absorbs the 23 and 25 hour days at daylight saving changes.
   const days = Math.round((parseDate(today).getTime() - created.getTime()) / 86_400_000);
+  if (Number.isNaN(days)) return { week: 1, of };
   return { week: Math.max(1, Math.min(of, Math.floor(days / 7) + 1)), of };
+}
+
+// The model often adds a course name to the source, e.g. "Khan Academy High School Chemistry".
+function sourceIs(source: string | null, name: string): boolean {
+  return source !== null && source.trim().toLowerCase().startsWith(name.toLowerCase());
 }
 
 export function searchUrl(source: string | null, search: string | null): string | null {
   if (search === null) return null;
-  if (source === 'Khan Academy') {
+  if (sourceIs(source, 'Khan Academy')) {
     return `https://www.khanacademy.org/search?page_search_query=${encodeURIComponent(search)}`;
   }
-  if (source === 'YouTube') {
+  if (sourceIs(source, 'YouTube')) {
     return `https://www.youtube.com/results?search_query=${encodeURIComponent(search)}`;
   }
   const query = source === null ? search : `${source} ${search}`;
@@ -126,11 +132,11 @@ export function primaryAction(r: PlanRecord, today: string): PrimaryAction {
   if (r.kind === 'practice') return { label: 'Start session', href: null };
 
   const steps = r.plan.milestones.flatMap((m) => m.steps);
-  const khanSteps = steps.filter((s) => s.source === 'Khan Academy').length;
+  const khanSteps = steps.filter((s) => sourceIs(s.source, 'Khan Academy')).length;
   if (r.kind === 'course' && khanSteps * 2 > steps.length) {
     const next = nextStep(r);
     // The label names Khan Academy, so another source's step must not supply the link.
-    const href = next.kind === 'step' && next.step.source === 'Khan Academy'
+    const href = next.kind === 'step' && sourceIs(next.step.source, 'Khan Academy')
       ? searchUrl(next.step.source, next.step.search)
       : null;
     return { label: 'Open on Khan Academy', href: href ?? searchUrl('Khan Academy', r.topic) };

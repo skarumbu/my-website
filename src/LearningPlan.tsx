@@ -3,7 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import NavBar from './components/nav-bar.tsx';
 import { ApiError, createApi } from './learningPlan/api.ts';
 import { CreatePlan } from './learningPlan/CreatePlan.tsx';
-import { localDate, primaryAction } from './learningPlan/derive.ts';
+import { localDate, primaryAction, todaySession } from './learningPlan/derive.ts';
 import { PlansHome } from './learningPlan/PlansHome.tsx';
 import { PlanView } from './learningPlan/PlanView.tsx';
 import type { PatchOp, PlanRecord } from './learningPlan/types.ts';
@@ -157,8 +157,11 @@ function HomePage({ api, plans, replaceAll, listed, onListed }: {
 
   const openPlan = (id: string) => {
     const record = plans.find((p) => p.id === id);
-    // "Start session" lands on today's first unchecked block.
-    const session = record && primaryAction(record, localDate()).label === 'Start session';
+    // "Start session" lands on today's first unchecked block, if there is one.
+    const today = localDate();
+    const session = record
+      && primaryAction(record, today).label === 'Start session'
+      && (todaySession(record, today)?.blocks.length ?? 0) > 0;
     navigate(`/learning-plan/${encodeURIComponent(id)}${session ? '?session=1' : ''}`);
   };
 
@@ -190,6 +193,14 @@ function PlanPage({ api, id, record, store, remove }: {
     return () => { mounted.current = false; };
   }, []);
 
+  // The page keeps the home list's scroll position, so start at the top. With
+  // ?session=1 the session card does its own scrolling.
+  const atSession = searchParams.get('session') === '1';
+  const scrollToTop = useRef(!atSession);
+  useEffect(() => {
+    if (scrollToTop.current) window.scrollTo(0, 0);
+  }, []);
+
   useEffect(() => {
     api.getPlan(id).then(store, (e) => {
       if (e instanceof ApiError && e.status === 404) remove(id);
@@ -203,7 +214,7 @@ function PlanPage({ api, id, record, store, remove }: {
     return saved;
   }, [api, id, store]);
 
-  const back = () => navigate('/learning-plan');
+  const back = (options?: { replace: boolean }) => navigate('/learning-plan', options);
 
   async function onDelete() {
     setError(null);
@@ -218,13 +229,14 @@ function PlanPage({ api, id, record, store, remove }: {
     }
     remove(id);
     // Don't pull the reader away if they have already moved on.
-    if (mounted.current) back();
+    // Replace, so Back doesn't return to the plan that is gone.
+    if (mounted.current) back({ replace: true });
   }
 
   return (
     <div className="lp2-view">
       {!record && (
-        <button type="button" className="lp2-back" onClick={back}>
+        <button type="button" className="lp2-back" onClick={() => back()}>
           <span aria-hidden="true">← </span>All plans
         </button>
       )}
@@ -240,8 +252,8 @@ function PlanPage({ api, id, record, store, remove }: {
           record={record}
           onPatch={onPatch}
           onDelete={onDelete}
-          onBack={back}
-          focusSession={searchParams.get('session') === '1'}
+          onBack={() => back()}
+          focusSession={atSession}
         />
       )}
     </div>

@@ -1,7 +1,7 @@
 import React from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import LearningPlan from '../LearningPlan.tsx';
 import { ApiError, createApi } from './api.ts';
 import type { PlanRecord } from './types.ts';
@@ -55,6 +55,7 @@ const api = {
 let unauthorized: () => void;
 let signIn: (response: { credential: string }) => void;
 const scrollIntoView = jest.fn();
+const scrollTo = jest.fn();
 
 beforeEach(() => {
   sessionStorage.clear();
@@ -67,6 +68,7 @@ beforeEach(() => {
   api.getPlan.mockResolvedValue(record('p1', 'Piano'));
   api.deletePlan.mockResolvedValue(undefined);
   Element.prototype.scrollIntoView = scrollIntoView;
+  window.scrollTo = scrollTo;
   (window as any).google = {
     accounts: {
       id: {
@@ -86,14 +88,20 @@ function Url() {
   return <div data-testid="url">{pathname + search}</div>;
 }
 
-function open(path: string) {
+function BrowserBack() {
+  const navigate = useNavigate();
+  return <button type="button" onClick={() => navigate(-1)}>browser back</button>;
+}
+
+function open(...history: string[]) {
   render(
-    <MemoryRouter initialEntries={[path]}>
+    <MemoryRouter initialEntries={history}>
       <Routes>
         <Route path="/learning-plan" element={<LearningPlan />} />
         <Route path="/learning-plan/:planId" element={<LearningPlan />} />
       </Routes>
       <Url />
+      <BrowserBack />
     </MemoryRouter>,
   );
 }
@@ -135,6 +143,18 @@ test("Start session opens the plan at today's session", async () => {
   expect(scrollIntoView).toHaveBeenCalled();
 });
 
+test('a practice plan with no routine opens at the top, not at a session', async () => {
+  const bare = record('p1', 'Piano');
+  bare.plan.milestones[0].routine = { minutes: 0, blocks: [] };
+  api.listPlans.mockResolvedValue([bare]);
+  api.getPlan.mockResolvedValue(bare);
+  open('/learning-plan');
+  fireEvent.click(await screen.findByRole('button', { name: 'Start session' }));
+  await screen.findByRole('heading', { name: 'Piano' });
+  expect(url()).toBe('/learning-plan/p1');
+  expect(scrollTo).toHaveBeenCalledWith(0, 0);
+});
+
 test('a saved change shows on the home page even if the list is behind', async () => {
   api.patchPlan.mockResolvedValue(record('p1', 'Piano', { steps_done: ['s1'], updated_at: '2026-12-16T12:00:00' }));
   open('/learning-plan/p1');
@@ -155,6 +175,31 @@ test('deleting a plan returns home without it', async () => {
   expect(await screen.findByText('No plans yet')).toBeInTheDocument();
   expect(api.deletePlan).toHaveBeenCalledWith('p1');
   expect(url()).toBe('/learning-plan');
+});
+
+test('Back after deleting does not return to the deleted plan', async () => {
+  open('/elsewhere', '/learning-plan', '/learning-plan/p1');
+  fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+  api.listPlans.mockResolvedValue([]);
+  fireEvent.click(screen.getByRole('button', { name: 'Delete plan' }));
+  await screen.findByText('No plans yet');
+  fireEvent.click(screen.getByRole('button', { name: 'browser back' }));
+  await act(async () => {});
+  expect(url()).toBe('/learning-plan');
+});
+
+test('a plan opened without a session scrolls to the top once', async () => {
+  open('/learning-plan/p1');
+  await screen.findByRole('heading', { name: 'Piano' });
+  expect(scrollTo).toHaveBeenCalledTimes(1);
+  expect(scrollTo).toHaveBeenCalledWith(0, 0);
+});
+
+test('a plan opened at its session is left to scroll there', async () => {
+  open('/learning-plan/p1?session=1');
+  await screen.findByRole('heading', { name: 'Piano' });
+  expect(scrollTo).not.toHaveBeenCalled();
+  expect(scrollIntoView).toHaveBeenCalled();
 });
 
 test('a failed delete keeps the plan and shows the error', async () => {
