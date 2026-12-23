@@ -822,3 +822,349 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ── Plan view (v2) ─────────────────────────────────────────────────── */
+.lp2-view {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  overflow-wrap: anywhere;
+}
+
+.lp2-back {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: none;
+  font-family: var(--lp-fb);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--lp-accent);
+  cursor: pointer;
+}
+
+.lp2-view-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.lp2-view-name {
+  min-width: 0;
+}
+
+.lp2-view-name .lp2-date {
+  margin: 6px 0 0;
+}
+
+.lp2-view-tools,
+.lp2-confirm {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.lp2-confirm p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.lp2-kind {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.lp2-kind select {
+  min-height: 44px;
+  padding: 0 12px;
+  background: var(--lp-surface);
+  border: 1px solid var(--lp-border);
+  border-radius: 10px;
+  font: inherit;
+  color: var(--lp-fg);
+}
+
+.lp2-btn--quiet {
+  background: var(--lp-surface);
+  color: var(--lp-accent);
+  border: 1px solid var(--lp-border);
+}
+
+.lp2-btn--quiet:hover {
+  background: var(--lp-surface);
+  color: var(--lp-fg);
+  border-color: var(--lp-accent);
+}
+
+.lp2-btn--danger {
+  background: #b91c1c;
+}
+
+.lp2-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.lp2-panel {
+  margin: 0;
+  padding: 22px;
+  background: var(--lp-surface);
+  border-radius: 16px;
+  min-width: 0;
+}
+
+.lp2-panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lp2-panel-title {
+  font-family: var(--lp-fd);
+  font-size: 22px;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.lp2-meta {
+  font-size: 13px;
+  color: var(--lp-muted);
+  margin: 0;
+}
+
+.lp2-goal {
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 10px 0 0;
+}
+
+.lp2-checks {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+}
+
+.lp2-check-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid var(--lp-border);
+}
+
+.lp2-check {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 0;
+  font-size: 15px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.lp2-check input {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--lp-accent);
+}
+
+.lp2-check-title {
+  font-weight: 600;
+}
+
+.lp2-check-detail {
+  display: block;
+  font-size: 13px;
+  color: var(--lp-muted);
+}
+
+.lp2-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--lp-accent);
+}
+
+.lp2-week-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.lp2-week {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lp2-day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--lp-border);
+  border-radius: 50%;
+  font-size: 11px;
+  color: var(--lp-muted);
+}
+
+.lp2-day--done {
+  background: var(--lp-accent);
+  border-color: var(--lp-accent);
+  color: #fff;
+}
+
+.lp2-day--today {
+  border: 2px solid var(--lp-warm);
+  color: var(--lp-fg);
+  font-weight: 700;
+}
+
+.lp2-streak {
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.lp2-journey {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.lp2-journey--complete {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.lp2-path {
+  list-style: none;
+}
+
+/* The marker sits in the left padding. */
+.lp2-mile {
+  position: relative;
+  padding: 0 0 8px 28px;
+}
+
+.lp2-mile::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border: 3px solid var(--lp-border);
+  border-radius: 50%;
+}
+
+.lp2-mile--done::before {
+  background: var(--lp-accent);
+  border-color: var(--lp-accent);
+}
+
+.lp2-mile--current::before {
+  border-color: var(--lp-warm);
+}
+
+.lp2-mile-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 44px;
+}
+
+.lp2-mile-toggle {
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: none;
+  font-family: var(--lp-fb);
+  color: var(--lp-fg);
+  text-align: left;
+  cursor: pointer;
+}
+
+.lp2-mile-title {
+  font-size: 15px;
+}
+
+.lp2-mile-weeks {
+  font-size: 12px;
+  color: var(--lp-muted);
+}
+
+.lp2-mile--current .lp2-mile-title {
+  font-weight: 700;
+}
+
+.lp2-mile--later .lp2-mile-title {
+  color: var(--lp-muted);
+}
+
+.lp2-about summary {
+  min-height: 44px;
+  line-height: 44px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lp2-about h3 {
+  font-size: 14px;
+  margin: 16px 0 6px;
+}
+
+.lp2-about p,
+.lp2-about ul {
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.lp2-complete {
+  font-family: var(--lp-fd);
+  font-size: 22px;
+  font-weight: 700;
+  border: 2px solid var(--lp-accent);
+}
+
+/* Stays in sight wherever on the page the failed change was made. */
+.lp2-view .lp-error {
+  position: sticky;
+  bottom: 12px;
+  background: var(--lp-surface);
+  font-size: 14px;
+  margin: 0;
+}
+
+.lp2-view :is(button, a, input, select, summary):focus-visible {
+  outline: 3px solid var(--lp-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  .lp2-journey {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
