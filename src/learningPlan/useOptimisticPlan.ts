@@ -36,11 +36,16 @@ export function useOptimisticPlan(record: PlanRecord, onPatch: (ops: PatchOp[]) 
   const [pending, setPending] = useState<PatchOp[]>([]);
   const [error, setError] = useState<string | null>(null);
   const timer = useRef<number>();
+  const queue = useRef<Promise<void> | null>(null);
 
   if (record !== prop) {
     setProp(record);
-    setSaved(record);
-    if (record.id !== prop.id) setPending([]);
+    if (record.id !== saved.id) {
+      setSaved(record);
+      setPending([]);
+    } else if (record.updated_at >= saved.updated_at) {
+      setSaved(record);
+    }
   }
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -48,9 +53,9 @@ export function useOptimisticPlan(record: PlanRecord, onPatch: (ops: PatchOp[]) 
   const patch = (op: PatchOp) => {
     setPending((ops) => [...ops, op]);
     const settle = () => setPending((ops) => ops.filter((o) => o !== op));
-    onPatch([op]).then(
+    const send = () => new Promise<PlanRecord>((resolve) => resolve(onPatch([op]))).then(
       (next) => {
-        // Responses can arrive out of order; never step back to an older record.
+        // The record prop may already be newer than this response.
         setSaved((prev) => (next.id === prev.id && next.updated_at >= prev.updated_at ? next : prev));
         settle();
       },
@@ -61,6 +66,13 @@ export function useOptimisticPlan(record: PlanRecord, onPatch: (ops: PatchOp[]) 
         timer.current = window.setTimeout(() => setError(null), ERROR_MS);
       },
     );
+
+    // One request at a time, so the server applies changes in the order they were made.
+    const job = queue.current ? queue.current.then(send) : send();
+    queue.current = job;
+    job.then(() => {
+      if (queue.current === job) queue.current = null;
+    });
   };
 
   return { plan: pending.reduce(applyOp, saved), pending, error, patch };

@@ -16,7 +16,7 @@ function DoneSteps({ milestone, stepsDone }: { milestone: Milestone; stepsDone: 
     <ul className="lp2-checks">
       {milestone.steps.map((s) => (
         <li key={s.id} className="lp2-check-row">
-          <label className="lp2-check">
+          <label className="lp2-check lp2-check--readonly">
             <input type="checkbox" checked={stepsDone.includes(s.id)} disabled readOnly />
             <span>{s.text}</span>
           </label>

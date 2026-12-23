@@ -125,33 +125,74 @@ test.each([new Error('500'), new TypeError('offline'), new SyntaxError('bad json
   },
 );
 
-test('a failed toggle does not undo another toggle that was saved', async () => {
-  const { calls } = setup(record('practice'));
+test('a failed save undoes only its own change, and queued changes are still sent', async () => {
+  const { onPatch, calls } = setup(record('practice'));
   fireEvent.click(box(/Scales 1/));
   fireEvent.click(box(/Reading 1/));
+  await act(async () => calls[0].reject(new TypeError('offline')));
+  expect(box(/Scales 1/)).not.toBeChecked();
+  expect(box(/Reading 1/)).toBeChecked();
+  expect(onPatch).toHaveBeenLastCalledWith([
+    { op: 'block', date: '2026-12-23', id: 'm1b2', done: true },
+  ]);
   await act(async () => calls[1].resolve(record('practice', {
     practice: { '2026-12-23': ['m1b2'] },
     updated_at: '2026-12-23T12:00:00',
   })));
-  await act(async () => calls[0].reject(new TypeError('offline')));
   expect(box(/Scales 1/)).not.toBeChecked();
   expect(box(/Reading 1/)).toBeChecked();
 });
 
-test('a late, older response does not overwrite a newer one', async () => {
-  const { calls } = setup(record('practice'));
+test('a quick check then uncheck is sent in order, one at a time', async () => {
+  const { onPatch, calls } = setup(record('practice'));
   fireEvent.click(box(/Scales 1/));
-  fireEvent.click(box(/Reading 1/));
+  fireEvent.click(box(/Scales 1/));
+  expect(box(/Scales 1/)).not.toBeChecked();
+  expect(onPatch).toHaveBeenCalledTimes(1);
+  await act(async () => calls[0].resolve(record('practice', {
+    practice: { '2026-12-23': ['m1b1'] },
+    updated_at: '2026-12-23T12:00:01',
+  })));
+  expect(onPatch).toHaveBeenCalledTimes(2);
+  expect(onPatch).toHaveBeenLastCalledWith([
+    { op: 'block', date: '2026-12-23', id: 'm1b1', done: false },
+  ]);
+  expect(box(/Scales 1/)).not.toBeChecked();
   await act(async () => calls[1].resolve(record('practice', {
-    practice: { '2026-12-23': ['m1b1', 'm1b2'] },
+    practice: { '2026-12-23': [] },
     updated_at: '2026-12-23T12:00:02',
   })));
+  expect(box(/Scales 1/)).not.toBeChecked();
+});
+
+test('an older record prop or response does not replace a newer record', async () => {
+  const { calls, view, onPatch } = setup(record('practice'));
+  const show = (r: PlanRecord) => view.rerender(
+    <PlanView record={r} onPatch={onPatch} onDelete={jest.fn()} onBack={jest.fn()} />,
+  );
+  fireEvent.click(box(/Scales 1/));
+  show(record('practice', {
+    practice: { '2026-12-23': ['m1b1', 'm1b2'] },
+    updated_at: '2026-12-23T12:00:02',
+  }));
+  show(record('practice', { practice: {}, updated_at: '2026-12-23T12:00:01' }));
+  expect(box(/Reading 1/)).toBeChecked();
   await act(async () => calls[0].resolve(record('practice', {
     practice: { '2026-12-23': ['m1b1'] },
     updated_at: '2026-12-23T12:00:01',
   })));
   expect(box(/Scales 1/)).toBeChecked();
   expect(box(/Reading 1/)).toBeChecked();
+});
+
+test('a record for another plan replaces the shown one, even if older', () => {
+  const { view, onPatch } = setup(record('practice', { updated_at: '2026-12-23T12:00:00' }));
+  fireEvent.click(box(/Scales 1/));
+  view.rerender(
+    <PlanView record={record('practice', { id: 'p2', topic: 'Chess' })} onPatch={onPatch} onDelete={jest.fn()} onBack={jest.fn()} />,
+  );
+  expect(screen.getByRole('heading', { name: 'Chess' })).toBeInTheDocument();
+  expect(box(/Scales 1/)).not.toBeChecked();
 });
 
 test('checking a step sends a step op, and a searchable step has a Find it link', () => {
@@ -192,6 +233,7 @@ test('a done milestone expands to read-only steps and can be undone', () => {
   fireEvent.click(toggle);
   expect(box(/Step one of 1/)).toBeChecked();
   expect(box(/Step one of 1/)).toBeDisabled();
+  expect(box(/Step one of 1/).closest('label')).toHaveClass('lp2-check--readonly');
   fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
   expect(onPatch).toHaveBeenCalledWith([
     { op: 'milestone', id: 'm1', done: false, date: '2026-12-23' },
