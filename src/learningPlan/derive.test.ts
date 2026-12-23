@@ -191,6 +191,16 @@ describe('primaryAction', () => {
       .toBe('https://www.khanacademy.org/search?page_search_query=stoichiometry%20basics');
   });
 
+  it('searches Khan Academy for the topic when the next step cites another source', () => {
+    const course = makeCourse(5);
+    course.plan.milestones[0].steps[0].source = 'YouTube';
+    course.plan.milestones[2].steps[0].source = 'Khan Academy';
+    expect(primaryAction(course, '2026-12-23')).toEqual({
+      label: 'Open on Khan Academy',
+      href: 'https://www.khanacademy.org/search?page_search_query=stoichiometry%20basics',
+    });
+  });
+
   it('reviews a complete plan', () => {
     expect(primaryAction(makeRecord({ milestones_done: ALL_DONE }), '2026-12-23'))
       .toEqual({ label: 'Review', href: null });

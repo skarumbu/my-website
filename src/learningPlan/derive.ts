@@ -129,7 +129,10 @@ export function primaryAction(r: PlanRecord, today: string): PrimaryAction {
   const khanSteps = steps.filter((s) => s.source === 'Khan Academy').length;
   if (r.kind === 'course' && khanSteps * 2 > steps.length) {
     const next = nextStep(r);
-    const href = next.kind === 'step' ? searchUrl(next.step.source, next.step.search) : null;
+    // The label names Khan Academy, so another source's step must not supply the link.
+    const href = next.kind === 'step' && next.step.source === 'Khan Academy'
+      ? searchUrl(next.step.source, next.step.search)
+      : null;
     return { label: 'Open on Khan Academy', href: href ?? searchUrl('Khan Academy', r.topic) };
   }
   return { label: 'Continue', href: null };
